@@ -438,8 +438,8 @@ Example request body:
 
 ```
 {
-   "clientName": "Postman on Valentin's computer",
-   "clientEmail": "valentin@example.com"
+   "clientName": "Postman on Arafa's computer",
+   "clientEmail": "3rafa@example.com"
 }
 ```
 
