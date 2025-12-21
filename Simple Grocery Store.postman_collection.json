@@ -51,15 +51,394 @@
 		},
 		{
 			"name": "Products",
-			"item": []
+			"item": [
+				{
+					"name": "Get all products",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var template = `\r",
+									"<style type=\"text/css\">\r",
+									"    .tftable {font-size:14px;color:#333333;width:100%;border-width: 1px;border-color: #87ceeb;border-collapse: collapse;}\r",
+									"    .tftable th {font-size:18px;background-color:#87ceeb;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;text-align:left;}\r",
+									"    .tftable tr {background-color:#ffffff;}\r",
+									"    .tftable td {font-size:14px;border-width: 1px;padding: 8px;border-style: solid;border-color: #87ceeb;}\r",
+									"    .tftable tr:hover {background-color:#e0ffff;}\r",
+									"</style>\r",
+									"\r",
+									"<table class=\"tftable\" border=\"1\">\r",
+									"    <tr>\r",
+									"        <th>ID</th>\r",
+									"        <th>Category</th>\r",
+									"        <th>Name</th>\r",
+									"        <th>In Stock</th>\r",
+									"    </tr>\r",
+									"    \r",
+									"    {{#each response}}\r",
+									"        <tr>\r",
+									"            <td>{{id}}</td>\r",
+									"            <td>{{category}}</td>\r",
+									"            <td>{{name}}</td>\r",
+									"            <td>{{inStock}}</td>\r",
+									"        </tr>\r",
+									"    {{/each}}\r",
+									"</table>\r",
+									"`;\r",
+									"\r",
+									"function constructVisualizerPayload() {\r",
+									"    return { response: pm.response.json() };\r",
+									"}\r",
+									"\r",
+									"pm.visualizer.set(template, constructVisualizerPayload());\r",
+									"\r",
+									"\r",
+									"\r",
+									"//check status code \r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"\r",
+									"// Parse response JSON\r",
+									"let response = pm.response.json();\r",
+									"\r",
+									"\r",
+									"\r",
+									"// 3️⃣ Response is an array\r",
+									"pm.test(\"Response is an array\", function () {\r",
+									"    pm.expect(response).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"// 4️⃣ Response array is not empty\r",
+									"pm.test(\"Response array is not empty\", function () {\r",
+									"    pm.expect(response.length).to.be.above(0);\r",
+									"});\r",
+									"\r",
+									"// 5️⃣ Validate product schema\r",
+									"pm.test(\"Each product has required fields with correct data types\", function () {\r",
+									"    response.forEach((product) => {\r",
+									"        pm.expect(product).to.have.property(\"id\").that.is.a(\"number\");\r",
+									"        pm.expect(product).to.have.property(\"category\").that.is.a(\"string\").and.not.empty;\r",
+									"        pm.expect(product).to.have.property(\"name\").that.is.a(\"string\").and.not.empty;\r",
+									"        pm.expect(product).to.have.property(\"inStock\").that.is.a(\"boolean\");\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// 6️⃣ Validate unique product IDs\r",
+									"pm.test(\"Product IDs are unique\", function () {\r",
+									"    let ids = response.map(p => p.id);\r",
+									"    let uniqueIds = new Set(ids);\r",
+									"    pm.expect(uniqueIds.size).to.eql(ids.length);\r",
+									"});\r",
+									"\r",
+									"// 7️⃣ Validate inStock values\r",
+									"pm.test(\"inStock contains only boolean values\", function () {\r",
+									"    response.forEach((product) => {\r",
+									"        pm.expect([true, false]).to.include(product.inStock);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// 8️⃣ Validate no null values in required fields\r",
+									"pm.test(\"No null values in required fields\", function () {\r",
+									"    response.forEach((product) => {\r",
+									"        pm.expect(product.id).to.not.be.null;\r",
+									"        pm.expect(product.category).to.not.be.null;\r",
+									"        pm.expect(product.name).to.not.be.null;\r",
+									"        pm.expect(product.inStock).to.not.be.null;\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// 9️⃣ Validate allowed categories (optional – customize if needed)\r",
+									"const allowedCategories = [\r",
+									"    \"fresh-produce\",\r",
+									"    \"meat-seafood\",\r",
+									"    \"bread-bakery\",\r",
+									"    \"coffee\",\r",
+									"    \"dairy\",\r",
+									"    \"candy\"\r",
+									"];\r",
+									"\r",
+									"pm.test(\"Category values are valid\", function () {\r",
+									"    response.forEach((product) => {\r",
+									"        pm.expect(allowedCategories).to.include(product.category);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// 🔟 Log total products count\r",
+									"console.log(\"Total products returned:\", response.length);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/products?category&results&available",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": null,
+									"description": "Specifies the category of products you want to be returned. It can be one of: meat-seafood, fresh-produce, candy, bread-bakery, dairy, eggs, coffee."
+								},
+								{
+									"key": "results",
+									"value": null,
+									"description": "Specifies the number of results you want. Must be number between 1 and 20. By default, only 20 products will be displayed."
+								},
+								{
+									"key": "available",
+									"value": null,
+									"description": "Specifies the availability of the products. By default, all products will be displayed."
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "Cart",
-			"item": []
+			"item": [
+				{
+					"name": "Create a new cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let response = pm.response.json();\r",
+									"\r",
+									"// 1️⃣ Status code validation\r",
+									"pm.test(\"Status code is 201 or 200\", function () {\r",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+									"});\r",
+									"\r",
+									"\r",
+									"\r",
+									"// 3️⃣ Response is an object\r",
+									"pm.test(\"Response is an object\", function () {\r",
+									"    pm.expect(response).to.be.an(\"object\");\r",
+									"});\r",
+									"\r",
+									"// 4️⃣ Validate required fields\r",
+									"pm.test(\"Response contains required fields\", function () {\r",
+									"    pm.expect(response).to.have.property(\"created\");\r",
+									"    pm.expect(response).to.have.property(\"cartId\");\r",
+									"});\r",
+									"\r",
+									"// 5️⃣ Validate data types\r",
+									"pm.test(\"Fields have correct data types\", function () {\r",
+									"    pm.expect(response.created).to.be.a(\"boolean\");\r",
+									"    pm.expect(response.cartId).to.be.a(\"string\").and.not.empty;\r",
+									"});\r",
+									"\r",
+									"// 6️⃣ Business rule: cart is created successfully\r",
+									"pm.test(\"Cart is created successfully\", function () {\r",
+									"    pm.expect(response.created).to.eql(true);\r",
+									"});\r",
+									"\r",
+									"// 7️⃣ Validate cartId format (basic check)\r",
+									"pm.test(\"cartId is a valid non-empty identifier\", function () {\r",
+									"    pm.expect(response.cartId.length).to.be.above(5);\r",
+									"});\r",
+									"\r",
+									"// 8️⃣ Store cartId for next requests (optional but recommended)\r",
+									"pm.environment.set(\"cartId\", response.cartId);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/carts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"carts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// 1. Parse the JSON response\r",
+									"var jsonData = pm.response.json();\r",
+									"\r",
+									"// --- BASIC CHECKS ---\r",
+									"\r",
+									"// Test: Check if the API returned a 200 OK status\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"\r",
+									"\r",
+									"// --- STRUCTURAL CHECKS ---\r",
+									"\r",
+									"// Test: Verify the main objects 'items' and 'created' exist\r",
+									"pm.test(\"Response contains 'items' array and 'created' date\", function () {\r",
+									"    pm.expect(jsonData).to.have.property(\"items\");\r",
+									"    pm.expect(jsonData.items).to.be.an(\"array\");\r",
+									"    pm.expect(jsonData).to.have.property(\"created\");\r",
+									"});\r",
+									"\r",
+									"\r",
+									"// --- DATA TYPE & LOGIC CHECKS ---\r",
+									"\r",
+									"// Test: Loop through ALL items to ensure they have correct types and non-negative quantities\r",
+									"pm.test(\"All items have valid ProductId, Id, and positive Quantity\", function () {\r",
+									"    jsonData.items.forEach(function(item) {\r",
+									"        // Check types\r",
+									"        pm.expect(item.productId).to.be.a(\"number\");\r",
+									"        pm.expect(item.id).to.be.a(\"number\");\r",
+									"        pm.expect(item.quantity).to.be.a(\"number\");\r",
+									"        \r",
+									"        // Check logic (Quantity should be at least 1)\r",
+									"        pm.expect(item.quantity).to.be.at.least(1);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"\r",
+									"// --- DATE VALIDATION ---\r",
+									"\r",
+									"// Test: Check if 'created' is a valid date string\r",
+									"pm.test(\"Created timestamp is a valid ISO date\", function () {\r",
+									"    var date = new Date(jsonData.created);\r",
+									"    pm.expect(date.toString()).to.not.equal(\"Invalid Date\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/carts/:cartId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"carts",
+								":cartId"
+							],
+							"variable": [
+								{
+									"key": "cartId",
+									"value": "{{cartId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete item in a cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {\r",
+									"    pm.response.to.have.status(204);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/carts/:cartId/items/:itemId",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"carts",
+								":cartId",
+								"items",
+								":itemId"
+							],
+							"variable": [
+								{
+									"key": "cartId",
+									"value": "{{cartId}}"
+								},
+								{
+									"key": "itemId",
+									"value": "362617588"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "Orders",
-			"item": []
+			"item": [
+				{
+					"name": "Create a new order",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"cartId\": \"{{cartId}}\",\r\n    \"customerName\": \"Ibrahim Arafa\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/orders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		},
 		{
 			"name": "API Auth",
@@ -85,6 +464,13 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"packages": {},
+								"type": "text/javascript"
+							}
 						}
 					],
 					"request": {
@@ -92,7 +478,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n   \"clientName\": \"Postman on 3rafa's computer\",\r\n   \"clientEmail\": \"3rafa2@example.com\"\r\n}",
+							"raw": "{\r\n   \"clientName\": \"Postman on 3rafa's computer\",\r\n   \"clientEmail\": \"3rafa4@example.com\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -157,6 +543,18 @@
 		},
 		{
 			"key": "Token",
+			"value": ""
+		},
+		{
+			"key": "productId",
+			"value": ""
+		},
+		{
+			"key": "cartId",
+			"value": ""
+		},
+		{
+			"key": "orderId",
 			"value": ""
 		}
 	]
